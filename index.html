@@ -3,28 +3,19 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<title>横スクロールカードバトル（スマホ横向き対応・オレンジテーマ）</title>
+<title>横スクロールカードバトル（モンスター描画＋飛行）</title>
 <style>
 :root{
   /* ===== Orange Light Theme ===== */
-  --bg1:#fff5e9;        /* 明るいクリーム */
-  --bg2:#ffe8cc;        /* 淡いオレンジ */
-  --panel:#fff;         /* パネル白 */
-  --panel2:#fff7ef;     /* パネル副 */
-  --accent:#ff8a2a;     /* メインオレンジ */
-  --accent2:#ffa24f;    /* グラデ補助 */
-  --accent3:#ffcd8a;    /* 明るい補助 */
-  --good:#2fbf71;
-  --warn:#f5a524;
-  --bad:#ef5350;
-  --text:#2e2e2e;
-  --muted:#666;
+  --bg1:#fff5e9; --bg2:#ffe8cc; --panel:#fff; --panel2:#fff7ef;
+  --accent:#ff8a2a; --accent2:#ffa24f; --accent3:#ffcd8a;
+  --good:#2fbf71; --warn:#f5a524; --bad:#ef5350;
+  --text:#2e2e2e; --muted:#666;
   --shadow: 0 10px 24px rgba(0,0,0,.15);
   --stroke:#e8d7c4;
-  --glass: rgba(255,255,255,.7);
 }
 
-/* 基本リセット */
+/* reset */
 *{box-sizing:border-box}
 html,body{height:100%}
 body{
@@ -36,7 +27,6 @@ body{
 }
 .hidden{display:none}
 
-/* 共通パネル */
 .panel{
   width: min(1100px, 96vw);
   margin:14px auto;
@@ -121,7 +111,7 @@ h1,h2,h3{margin:6px 0 12px}
   border:1px solid var(--stroke); border-radius:14px; box-shadow:var(--shadow);
 }
 
-/* スマホ横向き向け微調整 */
+/* 横向きスマホ微調整 */
 @media (orientation:landscape) and (max-width: 920px){
   .panel{ padding:12px 12px }
   .btn{ padding:10px 16px }
@@ -129,7 +119,7 @@ h1,h2,h3{margin:6px 0 12px}
   #battleTop{ flex-wrap:wrap }
 }
 
-/* 安全領域（iPhoneのノッチ対策） */
+/* safe area */
 body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
 </style>
 </head>
@@ -142,21 +132,21 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
   <div class="bigBtns">
     <div class="tile">
       <h3>デッキ編成</h3>
-      <div class="muted">カードを選んで 15 枚デッキを作成。最大 3 つまで保存し、「使用デッキ」に設定できます。</div>
+      <div class="muted">15 枚デッキを作成。最大 3 つ保存し「使用デッキ」に設定できます。</div>
       <div class="space"></div>
       <button class="btn" onclick="goScreen('builder')">デッキ編成へ</button>
     </div>
     <div class="tile">
       <h3>ステージ選択</h3>
-      <div class="muted">3 つの仮ステージ。敵の HP と行動間隔が異なります。<br>使用デッキが未完成の場合は開始できません。</div>
+      <div class="muted">3 ステージ。敵HP / 行動間隔が変化。未完成デッキでは開始不可。</div>
       <div class="space"></div>
       <button class="btn" onclick="goScreen('stage')">ステージを選ぶ</button>
     </div>
     <div class="tile">
       <h3>遊び方</h3>
-      <div class="muted">横スクロール 1 レーン。カードクリック/タップで出撃。各スロットはコスト秒CD後に補充。<br>「超進化」は敵20体撃破で発動可、手札に<strong>重ね掛け</strong>強化。</div>
+      <div class="muted">カードタップで出撃。各スロットはコスト秒CD後に補充。<br>「飛行」は地上の上を進行し、飛行同士のみ交戦。<br>敵20体撃破で「超進化」発動、手札に<strong>重ね掛け</strong>強化。</div>
       <div class="space"></div>
-      <button class="btnGhost" onclick="alert('・手札4スロット\n・カードクリック/タップでユニット出撃\n・スロットごとにコスト秒CD→自動ドロー\n・敵20体撃破で「超進化」発動可（ボタン）\n・発動時点の手札に 1.2倍強化を重ね掛け（基準×1.2^スタック）\n・強化カードは発光＋パーティクル演出、スタック表示\n・CPUは超進化を使わない')">簡易ヘルプ</button>
+      <button class="btnGhost" onclick="alert('・手札4スロット／個別クールダウン\n・カードタップでユニット出撃→コスト秒CD→自動ドロー\n・飛行は地上を無視して進行し、飛行同士でのみバトル\n・敵20体撃破で「超進化」発動可（重ね掛け、基準×1.2^スタック）\n・強化カードは発光＆パーティクル\n・CPUは超進化を使わない')">簡易ヘルプ</button>
     </div>
   </div>
 </div>
@@ -170,7 +160,7 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
       <button class="btnGhost" onclick="goScreen('stage')">→ ステージ選択</button>
     </div>
   </div>
-  <div class="muted">各カードは<strong>最大3枚</strong>。15枚揃えると保存・使用に最適です。デッキチップはクリック/タップで1枚削除できます。</div>
+  <div class="muted">各カードは<strong>最大3枚</strong>まで。15枚揃えると保存/使用がおすすめ。デッキチップはタップで1枚削除。</div>
 
   <div id="cardPool" class="poolWrap"></div>
 
@@ -219,38 +209,40 @@ body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-are
 
 <script>
 /* =========================================================
-   カード定義（見た目 + 速度 + バリエーション）
+   カード定義（固有名＋見た目 form＋飛行）
    ========================================================= */
 const CARD_POOL = [
-  { name:"軽量型",       cost:2,  power:1, hp:2,  speed:95,  size:14, color:"#ffb366" },
-  { name:"速攻型",       cost:3,  power:2, hp:1,  speed:120, size:12, color:"#ffd48f" },
-  { name:"標準型",       cost:4,  power:2, hp:3,  speed:78,  size:16, color:"#ffc273" },
-  { name:"タンク型",     cost:6,  power:1, hp:6,  speed:48,  size:22, color:"#ffad66" },
-  { name:"アタッカー型", cost:7,  power:4, hp:3,  speed:62,  size:18, color:"#ff9066" },
-  { name:"大型型",       cost:10, power:6, hp:8,  speed:36,  size:26, color:"#ff7f2a" },
-  /* variations（同コストで性能差） */
-  { name:"軽量-耐久",     cost:2, power:1, hp:3,  speed:85,  size:15, color:"#ffc47f" },
-  { name:"軽量-攻撃",     cost:2, power:2, hp:1,  speed:90,  size:14, color:"#ffd39c" },
-  { name:"軽量-俊足",     cost:2, power:1, hp:1,  speed:130, size:12, color:"#ffe0b8" },
-  { name:"速攻-火力",     cost:3, power:3, hp:1,  speed:115, size:13, color:"#ffc684" },
-  { name:"速攻-持久",     cost:3, power:2, hp:2,  speed:105, size:14, color:"#ffcf96" },
-  { name:"標準-耐久",     cost:4, power:2, hp:4,  speed:70,  size:17, color:"#ffbc6a" },
-  { name:"標準-機動",     cost:4, power:2, hp:2,  speed:92,  size:15, color:"#ffd6a6" },
-  { name:"タンク-鉄壁",   cost:6, power:1, hp:7,  speed:44,  size:23, color:"#ffb36b" },
-  { name:"タンク-突撃",   cost:6, power:2, hp:5,  speed:52,  size:21, color:"#ffbf86" },
-  { name:"アタッカー-軽量", cost:7, power:4, hp:2,  speed:72,  size:17, color:"#ff8a66" },
-  { name:"アタッカー-重撃", cost:7, power:5, hp:3,  speed:58,  size:19, color:"#ff7b4f" },
-  { name:"大型-重甲",     cost:10, power:6, hp:9,  speed:32,  size:27, color:"#ff7a2a" },
-  { name:"大型-猛攻",     cost:10, power:7, hp:7,  speed:38,  size:26, color:"#ff9b47" },
+  // ---- 地上（slime / beast / golem / ogre）----
+  { name:"ピコスライム",       form:"slime", cost:2, power:1, hp:2,  speed:95,  size:14, color:"#ffb366", flying:false },
+  { name:"スパイクスライム",   form:"slime", cost:2, power:2, hp:1,  speed:90,  size:14, color:"#ffd39c", flying:false },
+  { name:"スプリントラット",   form:"beast", cost:3, power:2, hp:1,  speed:120, size:12, color:"#ffd48f", flying:false },
+  { name:"ファングラット",     form:"beast", cost:3, power:3, hp:1,  speed:115, size:13, color:"#ffc684", flying:false },
+  { name:"石甲カメロ",         form:"golem", cost:4, power:2, hp:3,  speed:78,  size:16, color:"#ffc273", flying:false },
+  { name:"守護カメロ",         form:"golem", cost:4, power:2, hp:4,  speed:70,  size:17, color:"#ffbc6a", flying:false },
+  { name:"ガードゴーレム",     form:"golem", cost:6, power:1, hp:6,  speed:48,  size:22, color:"#ffad66", flying:false },
+  { name:"ウォードトロル",     form:"ogre",  cost:6, power:2, hp:5,  speed:52,  size:21, color:"#ffb36b", flying:false },
+  { name:"焔牙ブレイダー",     form:"beast", cost:7, power:4, hp:3,  speed:62,  size:18, color:"#ff9066", flying:false },
+  { name:"重刃ブレイダー",     form:"beast", cost:7, power:5, hp:3,  speed:58,  size:19, color:"#ff7b4f", flying:false },
+  { name:"巨躯オーガ",         form:"ogre",  cost:10,power:6, hp:8,  speed:36,  size:26, color:"#ff7f2a", flying:false },
+  { name:"焦熱オーガ",         form:"ogre",  cost:10,power:7, hp:7,  speed:38,  size:26, color:"#ff7a2a", flying:false },
+
+  // ---- 飛行（sprite / harpy / wyvern / drake）----
+  { name:"ホバーピクシー",     form:"sprite",cost:3, power:2, hp:1,  speed:130, size:12, color:"#ffe0b8", flying:true  },
+  { name:"ウィンドフェアリー", form:"sprite",cost:4, power:2, hp:2,  speed:110, size:13, color:"#ffd6a6", flying:true  },
+  { name:"スカイインプ",       form:"harpy", cost:5, power:2, hp:3,  speed:95,  size:15, color:"#ffc47f", flying:true  },
+  { name:"ハーピークイック",   form:"harpy", cost:6, power:3, hp:3,  speed:90,  size:16, color:"#ffbf86", flying:true  },
+  { name:"空牙ワイバーン",     form:"wyvern",cost:7, power:4, hp:3,  speed:82,  size:18, color:"#ff9b47", flying:true  },
+  { name:"雷翔ロックバード",   form:"drake", cost:8, power:5, hp:4,  speed:76,  size:19, color:"#ffa24f", flying:true  },
+  { name:"古龍スカイアーク",   form:"drake", cost:10,power:6, hp:8,  speed:58,  size:24, color:"#ff8a2a", flying:true  },
 ];
 
 /* =========================================================
-   ステージ（敵HP / CPU行動間隔）
+   ステージ設定（敵HP / CPU行動間隔）
    ========================================================= */
 const STAGES = [
   { id:0, name:"STAGE 1: サンセット平原", cpuHP:60, cpuActionCD:2.10, desc:"CPUはゆっくり。入門向け。" },
-  { id:1, name:"STAGE 2: 工房街",       cpuHP:75, cpuActionCD:1.70, desc:"標準テンポ。中級。" },
-  { id:2, name:"STAGE 3: 焔の砦",       cpuHP:95, cpuActionCD:1.20, desc:"CPUが機敏。上級。" },
+  { id:1, name:"STAGE 2: 工房街",       cpuHP:75, cpuActionCD:1.90, desc:"標準テンポ。中級。" },
+  { id:2, name:"STAGE 3: 焔の砦",       cpuHP:95, cpuActionCD:1.30, desc:"CPUが機敏。上級。" },
 ];
 
 /* =========================================================
@@ -269,8 +261,8 @@ function goScreen(name){
   if (name==='stage'){ renderStageSelect(); }
 }
 
-// LocalStorage keys
-const LS_PREFIX = 'cb_orange_v1';
+// 新しいprefix（既存保存と干渉しないように）
+const LS_PREFIX = 'cb_orange_monster_v1';
 const LS_SLOT_KEY = i => `${LS_PREFIX}_slot_${i}`;
 const LS_ACTIVE_KEY = `${LS_PREFIX}_active_slot`;
 
@@ -289,11 +281,10 @@ function renderPool(){
     const chosen = builderDeck.filter(c=>c.name===card.name).length;
     const root = document.createElement("div");
     root.className = "cardBtn";
-    root.style.borderColor = "#ffd9a8";
     const hdr = document.createElement("div");
     hdr.className = "cardHdr";
     hdr.innerHTML = `<span><span class="dot" style="background:${card.color}"></span>${card.name}</span>
-                     <span class="badge">コスト ${card.cost}</span>`;
+                     <span class="badge">コスト ${card.cost}${card.flying? ' / 🪽 飛行':''}</span>`;
     const stat = document.createElement("div");
     stat.className = "stat";
     stat.innerHTML = `<span>⚔️ ${card.power}</span><span>❤️ ${card.hp}</span><span>💨 ${card.speed}</span><span>🟦 ${card.size}</span>
@@ -317,15 +308,13 @@ function updateDeckDisplay(){
   ordered.forEach((c)=>{
     const chip = document.createElement("div");
     chip.className = "deckChip";
-    chip.style.borderColor = "#ffd9a8";
-    chip.style.background = "#fff0dc";
     chip.title = "タップで1枚削除";
-    chip.textContent = `${c.name} C${c.cost}/P${c.power}/H${c.hp}/S${c.speed}`;
+    chip.textContent = `${c.name} ${c.flying?'🪽 ':''}C${c.cost}/P${c.power}/H${c.hp}/S${c.speed}`;
     chip.onclick = ()=>{
       const at = builderDeck.indexOf(c);
       if (at>=0){ builderDeck.splice(at,1); updateDeckDisplay(); renderPool(); }
       else{
-        const idx2 = builderDeck.findIndex(x=>x.name===c.name && x.cost===c.cost && x.power===c.power && x.hp===c.hp && x.speed===c.speed && x.size===c.size);
+        const idx2 = builderDeck.findIndex(x=>x.name===c.name && x.cost===c.cost && x.power===c.power && x.hp===c.hp && x.speed===c.speed && x.size===c.size && x.flying===c.flying);
         if (idx2>=0){ builderDeck.splice(idx2,1); updateDeckDisplay(); renderPool(); }
       }
     };
@@ -413,7 +402,10 @@ function getActiveDeck(){
   return loadDeckSlot(idx);
 }
 function mapToCard(obj){
-  const foundExact = CARD_POOL.find(c=>c.name===obj.name && c.cost===obj.cost && c.power===obj.power && c.hp===obj.hp && c.speed===obj.speed && c.size===obj.size);
+  const foundExact = CARD_POOL.find(c=>
+    c.name===obj.name && c.cost===obj.cost && c.power===obj.power && c.hp===obj.hp &&
+    c.speed===obj.speed && c.size===obj.size && c.flying===obj.flying && c.form===obj.form
+  );
   if (foundExact) return {...foundExact};
   const byNameCost = CARD_POOL.find(c=>c.name===obj.name && c.cost===obj.cost);
   if (byNameCost) return {...byNameCost};
@@ -472,9 +464,12 @@ function renderStageSelect(){
 }
 
 /* =========================================================
-   バトル本体 + 超進化（重ね掛け）
+   バトル本体＋飛行ロジック＋超進化（重ね掛け）
    ========================================================= */
-const WORLD_W = 1000, WORLD_H = 480; // 論理座標
+const WORLD_W = 1000, WORLD_H = 480;
+const GROUND_Y = 240;
+const FLY_Y = 190;
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const stageNameTag = document.getElementById('stageNameTag');
@@ -482,7 +477,7 @@ const hudDeckName = document.getElementById('hudDeckName');
 
 let battleRunning = false;
 let lastTime = 0;
-let animClock = 0; // アニメ用
+let animClock = 0;
 
 let playerUnits = [];
 let cpuUnits = [];
@@ -500,17 +495,17 @@ let playerCooldownMax = [0,0,0,0];
 let cpuCooldownMax = [0,0,0,0];
 let cdTimeouts = [];
 
-let CPU_ACTION_COOLDOWN = 0.85; // ステージで上書き
+let CPU_ACTION_COOLDOWN = 0.85;
 let cpuActionTimer = 0;
 
 /* --- 超進化（必殺技） --- */
-const KILLS_TO_EVOLVE = 20;  // 目安20体
-let evolveKills = 0;         // 撃破数
-let evolveReady = false;     // ボタン有効
-const evolveBtnRect = {x:0,y:0,w:130,h:70}; // 手札右のボタン領域
+const KILLS_TO_EVOLVE = 20;
+let evolveKills = 0;
+let evolveReady = false;
+const evolveBtnRect = {x:0,y:0,w:130,h:70};
 
-/* --- 手札演出用：パーティクル（スロットごと） --- */
-const evolveParticles = [[],[],[],[]]; // 各スロット配列
+/* --- 手札演出：パーティクル --- */
+const evolveParticles = [[],[],[],[]];
 function spawnEvolveParticles(slot, color){
   const arr = evolveParticles[slot];
   const N = 36;
@@ -530,11 +525,11 @@ function spawnEvolveParticles(slot, color){
 }
 
 const handSlots = 4;
-const handY = 386; // スロットのY（論理）
+const handY = 386;
 const slotW = 150, slotH = 86;
 const slotStartX = 120;
 
-/* ---------- 入力（クリック＆タッチ）論理解像度に補正 ---------- */
+/* ---------- 入力（クリック／タッチ） ---------- */
 function canvasPointFromEvent(e){
   const rect = canvas.getBoundingClientRect();
   const scaleX = WORLD_W / rect.width;
@@ -552,12 +547,10 @@ function canvasPointFromEvent(e){
 canvas.addEventListener("click", (e)=>{
   if (!battleRunning) return;
   const {x,y} = canvasPointFromEvent(e);
-  // 手札
   for(let i=0;i<handSlots;i++){
     const sx = slotStartX + i*slotW, sy = handY;
     if (x>sx && x<sx+slotW-16 && y>sy && y<sy+slotH){ playCard(i, true); return; }
   }
-  // 超進化ボタン
   if (x>evolveBtnRect.x && x<evolveBtnRect.x+evolveBtnRect.w && y>evolveBtnRect.y && y<evolveBtnRect.y+evolveBtnRect.h){
     if (evolveReady) activateEvolve();
   }
@@ -574,10 +567,10 @@ canvas.addEventListener("touchstart",(e)=>{
   }
 }, {passive:false});
 
-/* ---------- Canvas 自動リサイズ（スマホ横向き対応＆高DPI） ---------- */
+/* ---------- Canvas 自動リサイズ ---------- */
 function fitCanvas(){
   const parent = canvas.parentElement;
-  const targetWidth = Math.min(parent.clientWidth, 1100); // 収まり良く
+  const targetWidth = Math.min(parent.clientWidth, 1100);
   const scale = targetWidth / WORLD_W;
   const displayWidth = Math.max(320, Math.round(WORLD_W * scale));
   const displayHeight = Math.round(WORLD_H * scale);
@@ -588,7 +581,6 @@ function fitCanvas(){
   canvas.width = Math.floor(displayWidth * dpr);
   canvas.height = Math.floor(displayHeight * dpr);
 
-  // 論理→実ピクセルの変換をコンテキストに設定
   ctx.setTransform(dpr*scale, 0, 0, dpr*scale, 0, 0);
 }
 window.addEventListener('resize', fitCanvas);
@@ -626,7 +618,7 @@ function startBattle(stage, activeDeck, deckLabel){
   playerUnits = []; cpuUnits = [];
   playerHP = 50; cpuHP = stage.cpuHP;
 
-  // 基準値保持＋スタック初期化で山札へ
+  // 基準値保持＋スタック初期化
   playerDeckDrawPile = activeDeck.map(c => ({
     ...c,
     _basePower: c.power, _baseHP: c.hp, _baseSpeed: c.speed, _baseSize: c.size,
@@ -635,6 +627,7 @@ function startBattle(stage, activeDeck, deckLabel){
   shuffle(playerDeckDrawPile);
   playerDiscard = [];
 
+  // CPU デッキ（飛行も混ざる）
   cpuDeckDrawPile = [];
   for (let i=0;i<15;i++){
     const c = CARD_POOL[(Math.random()*CARD_POOL.length)|0];
@@ -661,9 +654,7 @@ function startBattle(stage, activeDeck, deckLabel){
 
   cdTimeouts.forEach(id=>clearTimeout(id)); cdTimeouts = [];
 
-  // スマホ横向きでも見やすいように起動時にフィット
   fitCanvas();
-
   requestAnimationFrame(gameLoop);
 }
 function endBattleTo(target){
@@ -678,7 +669,6 @@ function shuffle(arr){
     const j = (Math.random()*(i+1))|0; [arr[i],arr[j]]=[arr[j],arr[i]];
   }
 }
-function shuffleCopy(arr){ const a=[...arr]; shuffle(a); return a; }
 function drawCard(drawPile, discardPile){
   if (drawPile.length===0){
     drawPile.push(...discardPile);
@@ -688,17 +678,19 @@ function drawCard(drawPile, discardPile){
   return drawPile.pop();
 }
 
-/* ---------- ユニット ---------- */
+/* ---------- ユニット（飛行対応） ---------- */
 class Unit{
-  constructor(x,y,power,hp,speed,size,color,isPlayer){
+  constructor(x,y,power,hp,speed,size,color,isPlayer,form,flying){
     this.x=x; this.y=y; this.power=power; this.hp=hp; this.speed=speed;
-    this.size=size; this.color=color; this.isPlayer=isPlayer; this.attackTimer=0;
-    this._countedForGauge = false;
+    this.size=size; this.color=color; this.isPlayer=isPlayer; this.form=form; this.flying=flying;
+    this.attackTimer=0; this._countedForGauge=false;
   }
   get half(){return this.size/2;}
   update(dt){
     this.attackTimer -= dt;
-    const enemies = this.isPlayer ? cpuUnits : playerUnits;
+    // ★ 飛行同士 or 地上同士のみ交戦
+    const enemies = (this.isPlayer ? cpuUnits : playerUnits).filter(e => e.flying === this.flying);
+
     let inCombat = false;
     for(const e of enemies){
       if (Math.abs(this.x - e.x) < (this.half + e.half)){
@@ -715,7 +707,7 @@ class Unit{
         }
       }
     }
-    // 拠点到達（ゲージ加算なし）
+    // 拠点到達（飛行/地上とも可）
     if (this.isPlayer){
       if (this.x + this.half >= WORLD_W-40){ cpuHP -= this.power; this.hp=0; }
     }else{
@@ -726,23 +718,208 @@ class Unit{
     }
   }
   draw(){
-    // 影
-    ctx.fillStyle = "rgba(0,0,0,.10)";
-    ctx.beginPath(); ctx.ellipse(this.x, this.y + this.half + 6, this.half*0.9, this.half*0.45, 0, 0, Math.PI*2); ctx.fill();
-    // 本体
-    const s = this.size;
-    ctx.fillStyle = this.isPlayer ? this.color : mix(this.color,"#ff8a2a",.25);
-    ctx.strokeStyle="#00000016"; ctx.lineWidth=2;
-    roundRect(ctx, this.x - this.half, this.y - this.half, s, s, 4); ctx.fill(); ctx.stroke();
-    // HP
+    // 影（飛行は小さく薄く）
+    const shadowAlpha = this.flying ? .12 : .18;
+    const shadowScale = this.flying ? 0.7 : 0.9;
+    ctx.fillStyle = `rgba(0,0,0,${shadowAlpha})`;
+    ctx.beginPath();
+    ctx.ellipse(this.x, (this.flying? (this.y + this.half + 10) : (this.y + this.half + 6)),
+                this.half*shadowScale, this.half*0.45*shadowScale, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // 本体（モンスター描画）
+    drawMonster(this);
+
+    // HPバッジ
     const t=String(this.hp); ctx.font="12px system-ui,sans-serif";
     const w=ctx.measureText(t).width+8, bx=this.x-w/2, by=this.y - this.half - 16;
-    ctx.fillStyle="rgba(0,0,0,.15)"; roundRect(ctx, bx, by, w, 14, 6); ctx.fill();
-    ctx.fillStyle="#3b2b20"; ctx.fillText(t, bx+4, by+11);
+    ctx.fillStyle="rgba(255,255,255,.9)"; roundRect(ctx, bx, by, w, 14, 6); ctx.fill();
+    ctx.strokeStyle="#ffd9a8"; ctx.stroke();
+    ctx.fillStyle="#4a290f"; ctx.fillText(t, bx+4, by+11);
   }
 }
 
-/* ---------- カード使用 ---------- */
+/* モンスター描画（簡易図形） */
+function drawMonster(u){
+  const c = u.color;
+  const x = u.x, y = u.y, s = u.size, r = u.half;
+
+  ctx.save();
+
+  // 共通：外枠
+  ctx.strokeStyle = "#00000016";
+  ctx.lineWidth = 2;
+
+  // 体
+  switch(u.form){
+    case "slime":{
+      // ぷにっとしたボディ
+      ctx.fillStyle = hexA(c, 1.0);
+      ctx.beginPath();
+      ctx.moveTo(x - r, y);
+      ctx.quadraticCurveTo(x, y - r*1.1, x + r, y);
+      ctx.quadraticCurveTo(x, y + r*0.9, x - r, y);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // 目
+      drawEyes(x, y-1, r*0.25, "#3b2b20");
+      // 角（小さめ）
+      drawHorns(x, y - r*0.6, r*0.3, c, 0.6);
+      break;
+    }
+    case "beast":{
+      // 丸胴＋耳＋牙
+      fillRoundBody(x, y, r, c);
+      drawEars(x, y - r*0.6, r*0.35, c);
+      drawEyes(x, y - r*0.15, r*0.22, "#3b2b20");
+      drawFangs(x, y + r*0.05, r*0.28, "#3b2b20");
+      break;
+    }
+    case "golem":{
+      // 角丸四角＋亀裂
+      ctx.fillStyle = hexA(c, 1.0);
+      roundRect(ctx, x - r, y - r, s, s, 4); ctx.fill(); ctx.stroke();
+      // 目
+      drawEyes(x, y - r*0.1, r*0.2, "#3b2b20");
+      // クラック線
+      ctx.strokeStyle = "rgba(0,0,0,.15)";
+      ctx.beginPath(); ctx.moveTo(x - r*0.6, y - r*0.2); ctx.lineTo(x, y); ctx.lineTo(x + r*0.5, y - r*0.4); ctx.stroke();
+      break;
+    }
+    case "ogre":{
+      fillRoundBody(x, y, r, c);
+      drawHorns(x, y - r*0.7, r*0.45, c, 1.0);
+      drawEyes(x, y - r*0.1, r*0.25, "#3b2b20");
+      break;
+    }
+    case "sprite":{
+      // 小さめ丸＋妖精翼
+      fillRoundBody(x, y, r*0.9, c);
+      drawFairyWings(x, y, r, c);
+      drawEyes(x, y - r*0.15, r*0.18, "#3b2b20");
+      break;
+    }
+    case "harpy":{
+      // 蛋形胴体＋羽
+      fillEggBody(x, y, r, c);
+      drawBirdWings(x, y, r*1.1, c);
+      drawEyes(x, y - r*0.1, r*0.2, "#3b2b20");
+      break;
+    }
+    case "wyvern":{
+      // 細身胴体＋ドラゴン翼＋角
+      fillRoundBody(x, y, r*0.95, c);
+      drawDragonWings(x, y, r*1.2, c);
+      drawHorns(x, y - r*0.7, r*0.4, c, 1.0);
+      drawEyes(x, y - r*0.1, r*0.2, "#3b2b20");
+      break;
+    }
+    case "drake":{
+      // 厚胴＋大翼
+      fillEggBody(x, y, r*1.05, c);
+      drawDragonWings(x, y, r*1.3, c);
+      drawEyes(x, y - r*0.05, r*0.22, "#3b2b20");
+      break;
+    }
+    default:{
+      fillRoundBody(x, y, r, c);
+      drawEyes(x, y - r*0.1, r*0.2, "#3b2b20");
+    }
+  }
+
+  ctx.restore();
+}
+
+/* --- 小物描画ヘルパ --- */
+function fillRoundBody(x,y,r,color){
+  ctx.fillStyle = hexA(color, 1.0);
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+}
+function fillEggBody(x,y,r,color){
+  ctx.fillStyle = hexA(color, 1.0);
+  ctx.beginPath();
+  ctx.ellipse(x, y, r*0.95, r*1.1, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+}
+function drawEyes(x,y,r,color){
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(x - r*1.2, y, r*0.6, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + r*1.2, y, r*0.6, 0, Math.PI*2); ctx.fill();
+}
+function drawHorns(x,y,scale,color,alpha){
+  ctx.fillStyle = hexA(mix(color,"#ffffff", .2), alpha);
+  // 左角
+  ctx.beginPath();
+  ctx.moveTo(x - scale*1.2, y + scale*0.5);
+  ctx.lineTo(x - scale*2.0, y - scale*0.6);
+  ctx.lineTo(x - scale*0.6, y - scale*0.3);
+  ctx.closePath(); ctx.fill();
+  // 右角
+  ctx.beginPath();
+  ctx.moveTo(x + scale*1.2, y + scale*0.5);
+  ctx.lineTo(x + scale*2.0, y - scale*0.6);
+  ctx.lineTo(x + scale*0.6, y - scale*0.3);
+  ctx.closePath(); ctx.fill();
+}
+function drawEars(x,y,scale,color){
+  ctx.fillStyle = hexA(mix(color,"#000000", .08), 1);
+  ctx.beginPath(); ctx.arc(x - scale*1.3, y, scale*0.9, Math.PI*0.2, Math.PI*1.2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + scale*1.3, y, scale*0.9, -Math.PI*0.2, Math.PI*0.8); ctx.fill();
+}
+function drawFangs(x,y,scale,color){
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x - scale*0.6, y); ctx.lineTo(x - scale*0.3, y + scale*0.6); ctx.lineTo(x - scale*0.1, y); ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x + scale*0.6, y); ctx.lineTo(x + scale*0.3, y + scale*0.6); ctx.lineTo(x + scale*0.1, y); ctx.closePath(); ctx.fill();
+}
+function drawFairyWings(x,y,scale,color){
+  ctx.fillStyle = hexA(mix(color,"#ffffff", .35), .85);
+  // 左
+  ctx.beginPath();
+  ctx.moveTo(x - scale*0.6, y);
+  ctx.quadraticCurveTo(x - scale*1.5, y - scale*0.8, x - scale*0.9, y - scale*0.1);
+  ctx.quadraticCurveTo(x - scale*1.6, y + scale*0.8, x - scale*0.6, y);
+  ctx.closePath(); ctx.fill();
+  // 右
+  ctx.beginPath();
+  ctx.moveTo(x + scale*0.6, y);
+  ctx.quadraticCurveTo(x + scale*1.5, y - scale*0.8, x + scale*0.9, y - scale*0.1);
+  ctx.quadraticCurveTo(x + scale*1.6, y + scale*0.8, x + scale*0.6, y);
+  ctx.closePath(); ctx.fill();
+}
+function drawBirdWings(x,y,scale,color){
+  ctx.fillStyle = hexA(mix(color,"#000000", .05), .9);
+  // 左
+  ctx.beginPath();
+  ctx.moveTo(x - scale*0.6, y);
+  ctx.lineTo(x - scale*1.4, y - scale*0.4);
+  ctx.lineTo(x - scale*1.2, y + scale*0.6);
+  ctx.closePath(); ctx.fill();
+  // 右
+  ctx.beginPath();
+  ctx.moveTo(x + scale*0.6, y);
+  ctx.lineTo(x + scale*1.4, y - scale*0.4);
+  ctx.lineTo(x + scale*1.2, y + scale*0.6);
+  ctx.closePath(); ctx.fill();
+}
+function drawDragonWings(x,y,scale,color){
+  ctx.fillStyle = hexA(mix(color,"#000000", .12), .95);
+  // 左
+  ctx.beginPath();
+  ctx.moveTo(x - scale*0.7, y);
+  ctx.lineTo(x - scale*1.6, y - scale*0.2);
+  ctx.lineTo(x - scale*1.2, y + scale*0.9);
+  ctx.closePath(); ctx.fill();
+  // 右
+  ctx.beginPath();
+  ctx.moveTo(x + scale*0.7, y);
+  ctx.lineTo(x + scale*1.6, y - scale*0.2);
+  ctx.lineTo(x + scale*1.2, y + scale*0.9);
+  ctx.closePath(); ctx.fill();
+}
+
+/* ---------- カード使用（飛行は上空Yで出撃） ---------- */
 function playCard(slot, isPlayer){
   const hand = isPlayer ? playerHand : cpuHand;
   const deckDraw = isPlayer ? playerDeckDrawPile : cpuDeckDrawPile;
@@ -753,8 +930,11 @@ function playCard(slot, isPlayer){
   if (cooldown[slot] > 0 || !hand[slot]) return;
 
   const c = hand[slot];
-  if (isPlayer) playerUnits.push(new Unit(60, 240, c.power, c.hp, c.speed, c.size, c.color, true));
-  else          cpuUnits.push(new Unit(WORLD_W-60, 240, c.power, c.hp, c.speed, c.size, c.color, false));
+  const y = c.flying ? FLY_Y : GROUND_Y;
+  const x = isPlayer ? 60 : WORLD_W-60;
+
+  const u = new Unit(x, y, c.power, c.hp, c.speed, c.size, c.color, isPlayer, c.form, c.flying);
+  playerOrCpuUnits(isPlayer).push(u);
 
   discard.push(c);
   hand[slot] = null;
@@ -767,6 +947,7 @@ function playCard(slot, isPlayer){
   }, c.cost*1000);
   cdTimeouts.push(tid);
 }
+function playerOrCpuUnits(isPlayer){ return isPlayer ? playerUnits : cpuUnits; }
 
 /* ---------- CPU行動 ---------- */
 function cpuAction(dt){
@@ -782,7 +963,7 @@ function cpuAction(dt){
   cpuActionTimer = CPU_ACTION_COOLDOWN;
 }
 
-/* ---------- 超進化：重ね掛け発動 ---------- */
+/* ---------- 超進化：重ね掛け ---------- */
 function activateEvolve(){
   if (!evolveReady) return;
   for (let i=0;i<handSlots;i++){
@@ -813,12 +994,17 @@ function gameLoop(now){
 
   drawBattlefield(); drawBases();
 
+  // update
   playerUnits.forEach(u=>u.update(dt));
   cpuUnits.forEach(u=>u.update(dt));
   playerUnits = playerUnits.filter(u=>u.hp>0);
   cpuUnits = cpuUnits.filter(u=>u.hp>0);
 
-  playerUnits.forEach(u=>u.draw()); cpuUnits.forEach(u=>u.draw());
+  // ★ 描画順：地上→飛行（上に重なる）
+  playerUnits.filter(u=>!u.flying).forEach(u=>u.draw());
+  cpuUnits   .filter(u=>!u.flying).forEach(u=>u.draw());
+  playerUnits.filter(u=> u.flying).forEach(u=>u.draw());
+  cpuUnits   .filter(u=> u.flying).forEach(u=>u.draw());
 
   drawHandUI(dt);
   drawEvolveGauge();
@@ -855,7 +1041,7 @@ function drawBases(){
   ctx.fillText("CPU HP: "+cpuHP, WORLD_W-140, 210);
 }
 
-/* --- 円形CD＋強化発光＋パーティクル --- */
+/* --- 円形CD＋発光＋パーティクル（手札） --- */
 function drawHandUI(dt){
   for(let i=0;i<handSlots;i++){
     const x = slotStartX + i*slotW, y = handY;
@@ -873,7 +1059,8 @@ function drawHandUI(dt){
       g.addColorStop(0, hexA(c.color, .45)); g.addColorStop(1, hexA("#000000", .05));
       ctx.fillStyle = g; roundRect(ctx, innerX, innerY, innerW, innerH, 8); ctx.fill();
 
-      ctx.fillStyle = "#4a290f"; ctx.font = "bold 14px system-ui, sans-serif"; ctx.fillText(c.name, innerX+8, innerY+18);
+      ctx.fillStyle = "#4a290f"; ctx.font = "bold 13.5px system-ui, sans-serif";
+      ctx.fillText(`${c.flying?'🪽 ':''}${c.name}`, innerX+8, innerY+18);
       ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#5a3a1d";
       ctx.fillText(`C:${c.cost}  ⚔:${c.power}  ❤:${c.hp}  💨:${c.speed}`, innerX+8, innerY+36);
 
@@ -906,7 +1093,6 @@ function drawHandUI(dt){
       updateAndDrawParticles(i, innerX + innerW/2, innerY + innerH/2, dt);
     }
 
-    // 円形クールダウン
     if (playerCooldown[i] > 0){
       const ratio = playerCooldownMax[i] ? (playerCooldown[i] / playerCooldownMax[i]) : 0;
       const cx = x + panelW - 36;  const cy = y + 26;
