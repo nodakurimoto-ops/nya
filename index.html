@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>横スクロールカードバトル（スマホ横向き対応・オレンジテーマ）</title>
+<style>
+:root{
+  /* ===== Orange Light Theme ===== */
+  --bg1:#fff5e9;        /* 明るいクリーム */
+  --bg2:#ffe8cc;        /* 淡いオレンジ */
+  --panel:#fff;         /* パネル白 */
+  --panel2:#fff7ef;     /* パネル副 */
+  --accent:#ff8a2a;     /* メインオレンジ */
+  --accent2:#ffa24f;    /* グラデ補助 */
+  --accent3:#ffcd8a;    /* 明るい補助 */
+  --good:#2fbf71;
+  --warn:#f5a524;
+  --bad:#ef5350;
+  --text:#2e2e2e;
+  --muted:#666;
+  --shadow: 0 10px 24px rgba(0,0,0,.15);
+  --stroke:#e8d7c4;
+  --glass: rgba(255,255,255,.7);
+}
+
+/* 基本リセット */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; color:var(--text);
+  font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(255,167,38,.25), transparent),
+    linear-gradient(180deg, var(--bg1), var(--bg2));
+}
+.hidden{display:none}
+
+/* 共通パネル */
+.panel{
+  width: min(1100px, 96vw);
+  margin:14px auto;
+  padding:16px 18px;
+  background: var(--panel);
+  border:1px solid var(--stroke);
+  border-radius:14px;
+  box-shadow:var(--shadow);
+}
+h1,h2,h3{margin:6px 0 12px}
+.muted{color:var(--muted)}
+.btn{
+  display:inline-block; padding:12px 20px; border-radius:10px; font-weight:800; letter-spacing:.02em; cursor:pointer;
+  border:1px solid #ffcf9b; color:#4a290f;
+  background:linear-gradient(180deg, var(--accent3), var(--accent2));
+  box-shadow:0 10px 20px rgba(255,138,42,.25), inset 0 1px 0 #fff;
+  transition:.08s ease;
+}
+.btn:hover{transform:translateY(-2px)}
+.btnGhost{
+  display:inline-block; padding:10px 14px; border-radius:8px; cursor:pointer; color:#7a4d1c;
+  border:1px solid #f1e2d2; background:linear-gradient(180deg,#ffffff90,#fff0db90);
+}
+.row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+.space{height:10px}
+.center{text-align:center}
+
+/* MENU */
+#menuScreen .bigBtns{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:14px; margin-top:10px
+}
+.tile{
+  padding:18px; border-radius:12px; border:1px solid var(--stroke);
+  background:linear-gradient(180deg,#fff,#fff7ef);
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 14px rgba(0,0,0,.08);
+}
+
+/* BUILDER */
+.poolWrap{
+  display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap:12px; margin:12px 0 6px;
+}
+.cardBtn{
+  position:relative; border-radius:12px; padding:10px 10px 12px; cursor:pointer;
+  border:1px solid var(--stroke); background:linear-gradient(180deg, #fff, #fff2e4);
+  transition:transform .08s ease, box-shadow .08s ease, border-color .2s ease;
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 18px rgba(0,0,0,.06); user-select:none;
+}
+.cardBtn:hover{ transform: translateY(-2px); box-shadow: inset 0 1px 0 #ffffff, 0 10px 24px rgba(0,0,0,.10); border-color:#ffcf9b; }
+.cardHdr{ font-weight:800; font-size:14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; color:#3d230c; }
+.badge{ font-size:12px; padding:2px 6px; border-radius:999px; background:#fff3e3; border:1px solid #ffd9a8; color:#7a4d1c;}
+.stat{ font-size:12px; color:#5a3a1d; display:flex; flex-wrap:wrap; gap:10px; opacity:.95; }
+.dot{ width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:6px; border:1px solid #0002; }
+
+.deckPane{
+  background:linear-gradient(180deg, #fff, #fff7ef);
+  border:1px solid var(--stroke); border-radius:10px; padding:10px; box-shadow: inset 0 1px 0 #ffffff;
+}
+.deckList{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.deckChip{
+  padding:6px 10px; border-radius:999px; font-size:12px; background:#fff5e6; border:1px solid #ffd9a8;
+  color:#6a3d14; box-shadow: inset 0 1px 0 #ffffff; cursor:pointer;
+}
+.deckSlots{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin-top:12px }
+.slotCard{ padding:12px; border-radius:10px; border:1px solid var(--stroke); background:linear-gradient(180deg,#fff,#fff7ef) }
+.slotRow{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px }
+.small{font-size:12px; color:#7a5b3a}
+
+/* STAGE */
+.stageGrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin-top:12px }
+.stageCard{ padding:14px; border-radius:12px; border:1px solid var(--stroke); background:linear-gradient(180deg,#fff,#fff7ef); box-shadow: inset 0 1px 0 #ffffff, 0 6px 14px rgba(0,0,0,.06) }
+.tag{display:inline-block; padding:4px 8px; border-radius:999px; background:#fff2e1; border:1px solid #ffd7a3; font-size:12px; color:#6a3d14}
+
+/* BATTLE */
+#battleScreen{ width:min(1100px,96vw); margin:14px auto }
+#battleTop{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin:0 4px 8px; }
+#gameCanvas{
+  display:block; width:100%; height:auto;
+  background:
+    linear-gradient(180deg, #fff8ee, #ffe8cc),
+    repeating-linear-gradient(90deg, rgba(255,138,42,.08) 0, rgba(255,138,42,.08) 4px, transparent 4px, transparent 22px);
+  border:1px solid var(--stroke); border-radius:14px; box-shadow:var(--shadow);
+}
+
+/* スマホ横向き向け微調整 */
+@media (orientation:landscape) and (max-width: 920px){
+  .panel{ padding:12px 12px }
+  .btn{ padding:10px 16px }
+  .btnGhost{ padding:9px 12px }
+  #battleTop{ flex-wrap:wrap }
+}
+
+/* 安全領域（iPhoneのノッチ対策） */
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
+</style>
+</head>
+<body>
+
+<!-- =================== MENU =================== -->
+<div id="menuScreen" class="panel">
+  <h1>横スクロールカードバトル</h1>
+  <div class="muted">メニューから <strong>デッキ編成</strong> と <strong>ステージ選択</strong> に移動できます。（スマホは<strong>横向き</strong>推奨）</div>
+  <div class="bigBtns">
+    <div class="tile">
+      <h3>デッキ編成</h3>
+      <div class="muted">カードを選んで 15 枚デッキを作成。最大 3 つまで保存し、「使用デッキ」に設定できます。</div>
+      <div class="space"></div>
+      <button class="btn" onclick="goScreen('builder')">デッキ編成へ</button>
+    </div>
+    <div class="tile">
+      <h3>ステージ選択</h3>
+      <div class="muted">3 つの仮ステージ。敵の HP と行動間隔が異なります。<br>使用デッキが未完成の場合は開始できません。</div>
+      <div class="space"></div>
+      <button class="btn" onclick="goScreen('stage')">ステージを選ぶ</button>
+    </div>
+    <div class="tile">
+      <h3>遊び方</h3>
+      <div class="muted">横スクロール 1 レーン。カードクリック/タップで出撃。各スロットはコスト秒CD後に補充。<br>「超進化」は敵20体撃破で発動可、手札に<strong>重ね掛け</strong>強化。</div>
+      <div class="space"></div>
+      <button class="btnGhost" onclick="alert('・手札4スロット\n・カードクリック/タップでユニット出撃\n・スロットごとにコスト秒CD→自動ドロー\n・敵20体撃破で「超進化」発動可（ボタン）\n・発動時点の手札に 1.2倍強化を重ね掛け（基準×1.2^スタック）\n・強化カードは発光＋パーティクル演出、スタック表示\n・CPUは超進化を使わない')">簡易ヘルプ</button>
+    </div>
+  </div>
+</div>
+
+<!-- =================== BUILDER =================== -->
+<div id="builderScreen" class="panel hidden">
+  <div class="row" style="justify-content:space-between">
+    <h2>デッキ編成</h2>
+    <div class="row">
+      <button class="btnGhost" onclick="goScreen('menu')">← メニュー</button>
+      <button class="btnGhost" onclick="goScreen('stage')">→ ステージ選択</button>
+    </div>
+  </div>
+  <div class="muted">各カードは<strong>最大3枚</strong>。15枚揃えると保存・使用に最適です。デッキチップはクリック/タップで1枚削除できます。</div>
+
+  <div id="cardPool" class="poolWrap"></div>
+
+  <div class="deckPane">
+    <div class="row" style="justify-content:space-between">
+      <div>現在のデッキ枚数: <strong id="deckCount">0</strong>/15</div>
+      <div class="row">
+        <button class="btnGhost" onclick="clearBuilderDeck()">デッキを空にする</button>
+      </div>
+    </div>
+    <div id="deckArea" class="deckList"></div>
+  </div>
+
+  <h3 style="margin-top:16px">デッキスロット（ローカル保存・最大3）</h3>
+  <div class="deckSlots" id="deckSlots"></div>
+</div>
+
+<!-- =================== STAGE SELECT =================== -->
+<div id="stageScreen" class="panel hidden">
+  <div class="row" style="justify-content:space-between">
+    <h2>ステージ選択</h2>
+    <div class="row">
+      <button class="btnGhost" onclick="goScreen('menu')">← メニュー</button>
+      <button class="btnGhost" onclick="goScreen('builder')">→ デッキ編成</button>
+    </div>
+  </div>
+
+  <div id="activeDeckInfo" class="muted">使用デッキ：<span id="activeDeckLabel">未設定</span></div>
+  <div class="stageGrid" id="stageGrid"></div>
+</div>
+
+<!-- =================== BATTLE =================== -->
+<div id="battleScreen" class="hidden">
+  <div id="battleTop">
+    <div>
+      <span class="tag" id="stageNameTag">STAGE</span>
+      <span class="small"> | 使用デッキ：<span id="hudDeckName">未設定</span></span>
+    </div>
+    <div class="row">
+      <button class="btnGhost" onclick="endBattleTo('stage')">ステージ選択へ</button>
+      <button class="btnGhost" onclick="endBattleTo('menu')">メニューへ</button>
+    </div>
+  </div>
+  <canvas id="gameCanvas" width="1000" height="480"></canvas>
+</div>
+
+<script>
+/* =========================================================
+   カード定義（見た目 + 速度 + バリエーション）
+   ========================================================= */
+const CARD_POOL = [
+  { name:"軽量型",       cost:2,  power:1, hp:2,  speed:95,  size:14, color:"#ffb366" },
+  { name:"速攻型",       cost:3,  power:2, hp:1,  speed:120, size:12, color:"#ffd48f" },
+  { name:"標準型",       cost:4,  power:2, hp:3,  speed:78,  size:16, color:"#ffc273" },
+  { name:"タンク型",     cost:6,  power:1, hp:6,  speed:48,  size:22, color:"#ffad66" },
+  { name:"アタッカー型", cost:7,  power:4, hp:3,  speed:62,  size:18, color:"#ff9066" },
+  { name:"大型型",       cost:10, power:6, hp:8,  speed:36,  size:26, color:"#ff7f2a" },
+  /* variations（同コストで性能差） */
+  { name:"軽量-耐久",     cost:2, power:1, hp:3,  speed:85,  size:15, color:"#ffc47f" },
+  { name:"軽量-攻撃",     cost:2, power:2, hp:1,  speed:90,  size:14, color:"#ffd39c" },
+  { name:"軽量-俊足",     cost:2, power:1, hp:1,  speed:130, size:12, color:"#ffe0b8" },
+  { name:"速攻-火力",     cost:3, power:3, hp:1,  speed:115, size:13, color:"#ffc684" },
+  { name:"速攻-持久",     cost:3, power:2, hp:2,  speed:105, size:14, color:"#ffcf96" },
+  { name:"標準-耐久",     cost:4, power:2, hp:4,  speed:70,  size:17, color:"#ffbc6a" },
+  { name:"標準-機動",     cost:4, power:2, hp:2,  speed:92,  size:15, color:"#ffd6a6" },
+  { name:"タンク-鉄壁",   cost:6, power:1, hp:7,  speed:44,  size:23, color:"#ffb36b" },
+  { name:"タンク-突撃",   cost:6, power:2, hp:5,  speed:52,  size:21, color:"#ffbf86" },
+  { name:"アタッカー-軽量", cost:7, power:4, hp:2,  speed:72,  size:17, color:"#ff8a66" },
+  { name:"アタッカー-重撃", cost:7, power:5, hp:3,  speed:58,  size:19, color:"#ff7b4f" },
+  { name:"大型-重甲",     cost:10, power:6, hp:9,  speed:32,  size:27, color:"#ff7a2a" },
+  { name:"大型-猛攻",     cost:10, power:7, hp:7,  speed:38,  size:26, color:"#ff9b47" },
+];
+
+/* =========================================================
+   ステージ（敵HP / CPU行動間隔）
+   ========================================================= */
+const STAGES = [
+  { id:0, name:"STAGE 1: サンセット平原", cpuHP:60, cpuActionCD:2.10, desc:"CPUはゆっくり。入門向け。" },
+  { id:1, name:"STAGE 2: 工房街",       cpuHP:75, cpuActionCD:1.70, desc:"標準テンポ。中級。" },
+  { id:2, name:"STAGE 3: 焔の砦",       cpuHP:95, cpuActionCD:1.20, desc:"CPUが機敏。上級。" },
+];
+
+/* =========================================================
+   画面遷移・ローカル保存
+   ========================================================= */
+const SCREENS = {
+  menu: document.getElementById('menuScreen'),
+  builder: document.getElementById('builderScreen'),
+  stage: document.getElementById('stageScreen'),
+  battle: document.getElementById('battleScreen'),
+};
+function goScreen(name){
+  for (const k in SCREENS) SCREENS[k].classList.add('hidden');
+  SCREENS[name].classList.remove('hidden');
+  if (name==='builder'){ renderPool(); updateDeckDisplay(); renderDeckSlots(); }
+  if (name==='stage'){ renderStageSelect(); }
+}
+
+// LocalStorage keys
+const LS_PREFIX = 'cb_orange_v1';
+const LS_SLOT_KEY = i => `${LS_PREFIX}_slot_${i}`;
+const LS_ACTIVE_KEY = `${LS_PREFIX}_active_slot`;
+
+/* =========================================================
+   デッキ編成（ビルダー）
+   ========================================================= */
+let builderDeck = []; // 作業用
+const poolDiv = document.getElementById("cardPool");
+const deckDiv = document.getElementById("deckArea");
+const deckCount = document.getElementById("deckCount");
+const deckSlotsDiv = document.getElementById("deckSlots");
+
+function renderPool(){
+  poolDiv.innerHTML = "";
+  CARD_POOL.forEach(card=>{
+    const chosen = builderDeck.filter(c=>c.name===card.name).length;
+    const root = document.createElement("div");
+    root.className = "cardBtn";
+    root.style.borderColor = "#ffd9a8";
+    const hdr = document.createElement("div");
+    hdr.className = "cardHdr";
+    hdr.innerHTML = `<span><span class="dot" style="background:${card.color}"></span>${card.name}</span>
+                     <span class="badge">コスト ${card.cost}</span>`;
+    const stat = document.createElement("div");
+    stat.className = "stat";
+    stat.innerHTML = `<span>⚔️ ${card.power}</span><span>❤️ ${card.hp}</span><span>💨 ${card.speed}</span><span>🟦 ${card.size}</span>
+                      <span class="small" style="opacity:.8">選択 ${chosen}/3</span>`;
+    root.appendChild(hdr); root.appendChild(stat);
+    root.onclick = ()=> addToBuilder(card);
+    poolDiv.appendChild(root);
+  });
+}
+function addToBuilder(card){
+  const same = builderDeck.filter(c=>c.name===card.name).length;
+  if (same >= 3){ alert("同名カードは3枚までです。"); return; }
+  if (builderDeck.length >= 15){ alert("15枚までです。"); return; }
+  builderDeck.push({...card});
+  updateDeckDisplay(); renderPool();
+}
+function updateDeckDisplay(){
+  deckDiv.innerHTML = "";
+  deckCount.textContent = builderDeck.length;
+  const ordered = [...builderDeck].sort((a,b)=> a.cost-b.cost || a.name.localeCompare(b.name,"ja"));
+  ordered.forEach((c)=>{
+    const chip = document.createElement("div");
+    chip.className = "deckChip";
+    chip.style.borderColor = "#ffd9a8";
+    chip.style.background = "#fff0dc";
+    chip.title = "タップで1枚削除";
+    chip.textContent = `${c.name} C${c.cost}/P${c.power}/H${c.hp}/S${c.speed}`;
+    chip.onclick = ()=>{
+      const at = builderDeck.indexOf(c);
+      if (at>=0){ builderDeck.splice(at,1); updateDeckDisplay(); renderPool(); }
+      else{
+        const idx2 = builderDeck.findIndex(x=>x.name===c.name && x.cost===c.cost && x.power===c.power && x.hp===c.hp && x.speed===c.speed && x.size===c.size);
+        if (idx2>=0){ builderDeck.splice(idx2,1); updateDeckDisplay(); renderPool(); }
+      }
+    };
+    deckDiv.appendChild(chip);
+  });
+}
+function clearBuilderDeck(){ builderDeck = []; updateDeckDisplay(); renderPool(); }
+
+function renderDeckSlots(){
+  deckSlotsDiv.innerHTML = "";
+  const activeSlot = getActiveSlotIndex();
+  for (let i=0;i<3;i++){
+    const s = document.createElement('div');
+    s.className = 'slotCard';
+    const saved = loadDeckSlot(i);
+    const count = saved ? saved.length : 0;
+    const valid = saved ? validateDeck(saved).ok : false;
+    const label = ['A','B','C'][i];
+    s.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>スロット ${label}</strong>
+        <span class="small">保存枚数: ${count} /15 ${i===activeSlot? ' | 現在の使用デッキ':''}</span>
+      </div>
+      <div class="small muted" style="margin-top:6px">${saved? '保存済み' : '未保存'} ${saved? (valid?'（完成）':'（未完成）'):''}</div>
+      <div class="slotRow">
+        <button class="btnGhost" onclick="saveCurrentToSlot(${i})">保存</button>
+        <button class="btnGhost" onclick="loadSlotToBuilder(${i})">読込</button>
+        <button class="btnGhost" onclick="setActiveSlot(${i})">使用デッキに設定</button>
+        <button class="btnGhost" onclick="clearSlot(${i})">削除</button>
+      </div>
+    `;
+    deckSlotsDiv.appendChild(s);
+  }
+}
+
+function saveCurrentToSlot(i){
+  if (!validateDeck(builderDeck).ok){
+    if(!confirm("このデッキは未完成です（15枚未満 or 同名4枚以上）。保存しますか？")) return;
+  }
+  localStorage.setItem(LS_SLOT_KEY(i), JSON.stringify(builderDeck));
+  alert(`スロット ${['A','B','C'][i]} に保存しました。`);
+  renderDeckSlots();
+}
+function loadSlotToBuilder(i){
+  const data = loadDeckSlot(i);
+  if (!data){ alert("保存されていません。"); return; }
+  const sanitized = sanitizeDeck(data);
+  builderDeck = sanitized;
+  updateDeckDisplay(); renderPool();
+  alert(`スロット ${['A','B','C'][i]} を読み込みました。`);
+}
+function clearSlot(i){
+  localStorage.removeItem(LS_SLOT_KEY(i));
+  if (getActiveSlotIndex()===i) localStorage.removeItem(LS_ACTIVE_KEY);
+  renderDeckSlots(); renderStageSelect();
+}
+function setActiveSlot(i){
+  const data = loadDeckSlot(i);
+  if (!data){ alert("このスロットは未保存です。"); return; }
+  const v = validateDeck(data);
+  if (!v.ok){
+    alert("このスロットのデッキは未完成です（15枚＆同名3枚までが必要）。\n完成させてから使用デッキに設定してください。");
+    return;
+  }
+  localStorage.setItem(LS_ACTIVE_KEY, String(i));
+  alert(`スロット ${['A','B','C'][i]} を使用デッキに設定しました。`);
+  renderDeckSlots(); renderStageSelect();
+}
+function loadDeckSlot(i){
+  const t = localStorage.getItem(LS_SLOT_KEY(i));
+  if (!t) return null;
+  try{
+    const arr = JSON.parse(t);
+    if (!Array.isArray(arr)) return null;
+    return arr.map(mapToCard);
+  }catch{ return null; }
+}
+function getActiveSlotIndex(){
+  const t = localStorage.getItem(LS_ACTIVE_KEY);
+  return (t===null)? null : Number(t);
+}
+function getActiveDeck(){
+  const idx = getActiveSlotIndex();
+  if (idx===null) return null;
+  return loadDeckSlot(idx);
+}
+function mapToCard(obj){
+  const foundExact = CARD_POOL.find(c=>c.name===obj.name && c.cost===obj.cost && c.power===obj.power && c.hp===obj.hp && c.speed===obj.speed && c.size===obj.size);
+  if (foundExact) return {...foundExact};
+  const byNameCost = CARD_POOL.find(c=>c.name===obj.name && c.cost===obj.cost);
+  if (byNameCost) return {...byNameCost};
+  const byName = CARD_POOL.find(c=>c.name===obj.name) || CARD_POOL[0];
+  return {...byName};
+}
+function sanitizeDeck(arr){
+  const out=[]; const countByName={};
+  for(const card of arr){
+    if (out.length>=15) break;
+    const name = card.name;
+    countByName[name] = (countByName[name]||0);
+    if (countByName[name] >= 3) continue;
+    out.push(mapToCard(card));
+    countByName[name]++;
+  }
+  return out;
+}
+function validateDeck(arr){
+  if (!arr || arr.length!==15) return {ok:false, reason:"枚数不足"};
+  const byName = {};
+  for (const c of arr){ byName[c.name]=(byName[c.name]||0)+1; if (byName[c.name]>3) return {ok:false, reason:"同名が4枚以上"}; }
+  return {ok:true};
+}
+
+/* =========================================================
+   ステージ選択
+   ========================================================= */
+const stageGrid = document.getElementById('stageGrid');
+const activeDeckLabel = document.getElementById('activeDeckLabel');
+
+function renderStageSelect(){
+  const idx = getActiveSlotIndex();
+  const deck = getActiveDeck();
+  const label = (idx===null) ? '未設定' : `スロット ${['A','B','C'][idx]}（${deck? deck.length:0}/15）`;
+  activeDeckLabel.textContent = label;
+
+  stageGrid.innerHTML = "";
+  STAGES.forEach(st=>{
+    const card = document.createElement('div');
+    card.className = 'stageCard';
+    const deckValid = deck ? validateDeck(deck).ok : false;
+    card.innerHTML = `
+      <div class="row" style="justify-content:space-between">
+        <strong>${st.name}</strong>
+        <span class="tag">敵HP:${st.cpuHP} / 間隔:${st.cpuActionCD.toFixed(2)}s</span>
+      </div>
+      <div class="muted" style="margin-top:6px">${st.desc}</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" onclick="tryStartStage(${st.id})">このステージで開始</button>
+        <span class="small">${deckValid? '使用デッキは完成済み':'使用デッキが未完成です'}</span>
+      </div>
+    `;
+    stageGrid.appendChild(card);
+  });
+}
+
+/* =========================================================
+   バトル本体 + 超進化（重ね掛け）
+   ========================================================= */
+const WORLD_W = 1000, WORLD_H = 480; // 論理座標
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const stageNameTag = document.getElementById('stageNameTag');
+const hudDeckName = document.getElementById('hudDeckName');
+
+let battleRunning = false;
+let lastTime = 0;
+let animClock = 0; // アニメ用
+
+let playerUnits = [];
+let cpuUnits = [];
+let playerHP = 50;
+let cpuHP = 50;
+let playerDeckDrawPile = [];
+let cpuDeckDrawPile = [];
+let playerDiscard = [];
+let cpuDiscard = [];
+let playerHand = [];
+let cpuHand = [];
+let playerCooldown = [];
+let cpuCooldown = [];
+let playerCooldownMax = [0,0,0,0];
+let cpuCooldownMax = [0,0,0,0];
+let cdTimeouts = [];
+
+let CPU_ACTION_COOLDOWN = 0.85; // ステージで上書き
+let cpuActionTimer = 0;
+
+/* --- 超進化（必殺技） --- */
+const KILLS_TO_EVOLVE = 20;  // 目安20体
+let evolveKills = 0;         // 撃破数
+let evolveReady = false;     // ボタン有効
+const evolveBtnRect = {x:0,y:0,w:130,h:70}; // 手札右のボタン領域
+
+/* --- 手札演出用：パーティクル（スロットごと） --- */
+const evolveParticles = [[],[],[],[]]; // 各スロット配列
+function spawnEvolveParticles(slot, color){
+  const arr = evolveParticles[slot];
+  const N = 36;
+  for (let i=0;i<N;i++){
+    const ang = Math.random()*Math.PI*2;
+    const spd = 60 + Math.random()*140;
+    const life = 0.5 + Math.random()*0.6;
+    arr.push({
+      x: 0, y: 0,
+      vx: Math.cos(ang)*spd,
+      vy: Math.sin(ang)*spd,
+      age: 0, ttl: life,
+      size: 2 + Math.random()*2.5,
+      color: (Math.random()<0.25) ? "#ffcc66" : color
+    });
+  }
+}
+
+const handSlots = 4;
+const handY = 386; // スロットのY（論理）
+const slotW = 150, slotH = 86;
+const slotStartX = 120;
+
+/* ---------- 入力（クリック＆タッチ）論理解像度に補正 ---------- */
+function canvasPointFromEvent(e){
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = WORLD_W / rect.width;
+  const scaleY = WORLD_H / rect.height;
+  let clientX, clientY;
+  if (e.touches && e.touches[0]){
+    clientX = e.touches[0].clientX; clientY = e.touches[0].clientY;
+  }else{
+    clientX = e.clientX; clientY = e.clientY;
+  }
+  const x = (clientX - rect.left) * scaleX;
+  const y = (clientY - rect.top) * scaleY;
+  return {x,y};
+}
+canvas.addEventListener("click", (e)=>{
+  if (!battleRunning) return;
+  const {x,y} = canvasPointFromEvent(e);
+  // 手札
+  for(let i=0;i<handSlots;i++){
+    const sx = slotStartX + i*slotW, sy = handY;
+    if (x>sx && x<sx+slotW-16 && y>sy && y<sy+slotH){ playCard(i, true); return; }
+  }
+  // 超進化ボタン
+  if (x>evolveBtnRect.x && x<evolveBtnRect.x+evolveBtnRect.w && y>evolveBtnRect.y && y<evolveBtnRect.y+evolveBtnRect.h){
+    if (evolveReady) activateEvolve();
+  }
+});
+canvas.addEventListener("touchstart",(e)=>{
+  if (!battleRunning) return;
+  const {x,y} = canvasPointFromEvent(e);
+  for(let i=0;i<handSlots;i++){
+    const sx=slotStartX+i*slotW, sy=handY;
+    if (x>sx && x<sx+slotW-16 && y>sy && y<sy+slotH){ playCard(i,true); e.preventDefault(); return; }
+  }
+  if (x>evolveBtnRect.x && x<evolveBtnRect.x+evolveBtnRect.w && y>evolveBtnRect.y && y<evolveBtnRect.y+evolveBtnRect.h){
+    if (evolveReady){ activateEvolve(); e.preventDefault(); }
+  }
+}, {passive:false});
+
+/* ---------- Canvas 自動リサイズ（スマホ横向き対応＆高DPI） ---------- */
+function fitCanvas(){
+  const parent = canvas.parentElement;
+  const targetWidth = Math.min(parent.clientWidth, 1100); // 収まり良く
+  const scale = targetWidth / WORLD_W;
+  const displayWidth = Math.max(320, Math.round(WORLD_W * scale));
+  const displayHeight = Math.round(WORLD_H * scale);
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+
+  canvas.style.width = displayWidth + 'px';
+  canvas.style.height = displayHeight + 'px';
+  canvas.width = Math.floor(displayWidth * dpr);
+  canvas.height = Math.floor(displayHeight * dpr);
+
+  // 論理→実ピクセルの変換をコンテキストに設定
+  ctx.setTransform(dpr*scale, 0, 0, dpr*scale, 0, 0);
+}
+window.addEventListener('resize', fitCanvas);
+window.addEventListener('orientationchange', ()=>{ setTimeout(fitCanvas, 250); });
+
+/* ---------- ステージ開始 ---------- */
+function tryStartStage(stageId){
+  const idx = getActiveSlotIndex();
+  const deck = getActiveDeck();
+  if (idx===null || !deck){
+    alert("使用デッキが未設定です。デッキ編成画面で「使用デッキに設定」してください。");
+    return;
+  }
+  if (!validateDeck(deck).ok){
+    alert("使用デッキが未完成です（15枚＆同名3枚まで）。完成させてください。");
+    return;
+  }
+  const st = STAGES.find(s=>s.id===stageId);
+  if (!st){ alert("ステージが見つかりません。"); return; }
+
+  startBattle(st, deck, `スロット ${['A','B','C'][idx]}`);
+}
+
+function startBattle(stage, activeDeck, deckLabel){
+  goScreen('battle');
+  stageNameTag.textContent = stage.name;
+  hudDeckName.textContent = deckLabel;
+
+  CPU_ACTION_COOLDOWN = stage.cpuActionCD;
+
+  battleRunning = true;
+  lastTime = performance.now();
+  animClock = 0;
+
+  playerUnits = []; cpuUnits = [];
+  playerHP = 50; cpuHP = stage.cpuHP;
+
+  // 基準値保持＋スタック初期化で山札へ
+  playerDeckDrawPile = activeDeck.map(c => ({
+    ...c,
+    _basePower: c.power, _baseHP: c.hp, _baseSpeed: c.speed, _baseSize: c.size,
+    _evolveStacks: 0
+  }));
+  shuffle(playerDeckDrawPile);
+  playerDiscard = [];
+
+  cpuDeckDrawPile = [];
+  for (let i=0;i<15;i++){
+    const c = CARD_POOL[(Math.random()*CARD_POOL.length)|0];
+    cpuDeckDrawPile.push({...c});
+  }
+  shuffle(cpuDeckDrawPile);
+  cpuDiscard = [];
+
+  playerHand = [drawCard(playerDeckDrawPile, playerDiscard),
+                drawCard(playerDeckDrawPile, playerDiscard),
+                drawCard(playerDeckDrawPile, playerDiscard),
+                drawCard(playerDeckDrawPile, playerDiscard)];
+  cpuHand = [drawCard(cpuDeckDrawPile, cpuDiscard),
+             drawCard(cpuDeckDrawPile, cpuDiscard),
+             drawCard(cpuDeckDrawPile, cpuDiscard),
+             drawCard(cpuDeckDrawPile, cpuDiscard)];
+
+  playerCooldown = [0,0,0,0]; cpuCooldown = [0,0,0,0];
+  playerCooldownMax = [0,0,0,0]; cpuCooldownMax = [0,0,0,0];
+  cpuActionTimer = 0;
+
+  evolveKills = 0; evolveReady = false;
+  for (let i=0;i<4;i++) evolveParticles[i] = [];
+
+  cdTimeouts.forEach(id=>clearTimeout(id)); cdTimeouts = [];
+
+  // スマホ横向きでも見やすいように起動時にフィット
+  fitCanvas();
+
+  requestAnimationFrame(gameLoop);
+}
+function endBattleTo(target){
+  battleRunning = false;
+  cdTimeouts.forEach(id=>clearTimeout(id)); cdTimeouts = [];
+  goScreen(target);
+}
+
+/* ---------- デッキ・シャッフル ---------- */
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = (Math.random()*(i+1))|0; [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+}
+function shuffleCopy(arr){ const a=[...arr]; shuffle(a); return a; }
+function drawCard(drawPile, discardPile){
+  if (drawPile.length===0){
+    drawPile.push(...discardPile);
+    discardPile.length = 0;
+    shuffle(drawPile);
+  }
+  return drawPile.pop();
+}
+
+/* ---------- ユニット ---------- */
+class Unit{
+  constructor(x,y,power,hp,speed,size,color,isPlayer){
+    this.x=x; this.y=y; this.power=power; this.hp=hp; this.speed=speed;
+    this.size=size; this.color=color; this.isPlayer=isPlayer; this.attackTimer=0;
+    this._countedForGauge = false;
+  }
+  get half(){return this.size/2;}
+  update(dt){
+    this.attackTimer -= dt;
+    const enemies = this.isPlayer ? cpuUnits : playerUnits;
+    let inCombat = false;
+    for(const e of enemies){
+      if (Math.abs(this.x - e.x) < (this.half + e.half)){
+        inCombat = true;
+        if (this.attackTimer<=0){
+          e.hp -= this.power;
+          // プレイヤー攻撃で敵を倒したらゲージ加算
+          if (this.isPlayer && e.hp <= 0 && !e._countedForGauge){
+            e._countedForGauge = true;
+            evolveKills = Math.min(KILLS_TO_EVOLVE, evolveKills + 1);
+            if (evolveKills >= KILLS_TO_EVOLVE) evolveReady = true;
+          }
+          this.attackTimer = 1;
+        }
+      }
+    }
+    // 拠点到達（ゲージ加算なし）
+    if (this.isPlayer){
+      if (this.x + this.half >= WORLD_W-40){ cpuHP -= this.power; this.hp=0; }
+    }else{
+      if (this.x - this.half <= 40){ playerHP -= this.power; this.hp=0; }
+    }
+    if (!inCombat){
+      this.x += (this.isPlayer?1:-1) * (this.speed*dt);
+    }
+  }
+  draw(){
+    // 影
+    ctx.fillStyle = "rgba(0,0,0,.10)";
+    ctx.beginPath(); ctx.ellipse(this.x, this.y + this.half + 6, this.half*0.9, this.half*0.45, 0, 0, Math.PI*2); ctx.fill();
+    // 本体
+    const s = this.size;
+    ctx.fillStyle = this.isPlayer ? this.color : mix(this.color,"#ff8a2a",.25);
+    ctx.strokeStyle="#00000016"; ctx.lineWidth=2;
+    roundRect(ctx, this.x - this.half, this.y - this.half, s, s, 4); ctx.fill(); ctx.stroke();
+    // HP
+    const t=String(this.hp); ctx.font="12px system-ui,sans-serif";
+    const w=ctx.measureText(t).width+8, bx=this.x-w/2, by=this.y - this.half - 16;
+    ctx.fillStyle="rgba(0,0,0,.15)"; roundRect(ctx, bx, by, w, 14, 6); ctx.fill();
+    ctx.fillStyle="#3b2b20"; ctx.fillText(t, bx+4, by+11);
+  }
+}
+
+/* ---------- カード使用 ---------- */
+function playCard(slot, isPlayer){
+  const hand = isPlayer ? playerHand : cpuHand;
+  const deckDraw = isPlayer ? playerDeckDrawPile : cpuDeckDrawPile;
+  const discard = isPlayer ? playerDiscard : cpuDiscard;
+  const cooldown = isPlayer ? playerCooldown : cpuCooldown;
+  const cdMax = isPlayer ? playerCooldownMax : cpuCooldownMax;
+
+  if (cooldown[slot] > 0 || !hand[slot]) return;
+
+  const c = hand[slot];
+  if (isPlayer) playerUnits.push(new Unit(60, 240, c.power, c.hp, c.speed, c.size, c.color, true));
+  else          cpuUnits.push(new Unit(WORLD_W-60, 240, c.power, c.hp, c.speed, c.size, c.color, false));
+
+  discard.push(c);
+  hand[slot] = null;
+  cooldown[slot] = c.cost;
+  cdMax[slot] = c.cost;
+
+  const tid = setTimeout(()=>{
+    if (!battleRunning) return;
+    hand[slot] = drawCard(deckDraw, discard);
+  }, c.cost*1000);
+  cdTimeouts.push(tid);
+}
+
+/* ---------- CPU行動 ---------- */
+function cpuAction(dt){
+  cpuActionTimer = Math.max(0, cpuActionTimer - dt);
+  if (cpuActionTimer > 0) return;
+  const available=[];
+  for(let i=0;i<handSlots;i++){
+    if (cpuCooldown[i]<=0 && cpuHand[i]) available.push(i);
+  }
+  if (available.length===0) return;
+  const slot = available[(Math.random()*available.length)|0];
+  playCard(slot, false);
+  cpuActionTimer = CPU_ACTION_COOLDOWN;
+}
+
+/* ---------- 超進化：重ね掛け発動 ---------- */
+function activateEvolve(){
+  if (!evolveReady) return;
+  for (let i=0;i<handSlots;i++){
+    const c = playerHand[i];
+    if (!c) continue; // 空は除外
+    if (typeof c._basePower!=='number'){
+      c._basePower=c.power; c._baseHP=c.hp; c._baseSpeed=c.speed; c._baseSize=c.size;
+      c._evolveStacks = c._evolveStacks|0;
+    }
+    c._evolveStacks = (c._evolveStacks|0) + 1;
+    const mul = Math.pow(1.2, c._evolveStacks);
+    c.power = Math.max(1, Math.round(c._basePower * mul));
+    c.hp    = Math.max(1, Math.round(c._baseHP    * mul));
+    c.speed = Math.max(1, Math.round(c._baseSpeed * mul));
+    c.size  = Math.max(6, Math.round(c._baseSize  * mul));
+    c._evolvePulseStart = performance.now();
+    spawnEvolveParticles(i, c.color);
+  }
+  evolveKills = 0;
+  evolveReady = false;
+}
+
+/* ---------- ループ ---------- */
+function gameLoop(now){
+  if (!battleRunning) return;
+  const dt = Math.min(0.05, (now - lastTime)/1000); lastTime = now;
+  animClock += dt;
+
+  drawBattlefield(); drawBases();
+
+  playerUnits.forEach(u=>u.update(dt));
+  cpuUnits.forEach(u=>u.update(dt));
+  playerUnits = playerUnits.filter(u=>u.hp>0);
+  cpuUnits = cpuUnits.filter(u=>u.hp>0);
+
+  playerUnits.forEach(u=>u.draw()); cpuUnits.forEach(u=>u.draw());
+
+  drawHandUI(dt);
+  drawEvolveGauge();
+  drawEvolveButton();
+
+  for(let i=0;i<handSlots;i++){ cpuCooldown[i] = Math.max(0, cpuCooldown[i]-dt); }
+  cpuAction(dt);
+
+  drawDeckInfo();
+
+  if (playerHP<=0 || cpuHP<=0){
+    drawResultOverlay(playerHP>0 ? "YOU WIN!" : "YOU LOSE");
+    battleRunning = false;
+    return;
+  }
+  requestAnimationFrame(gameLoop);
+}
+
+/* ---------- 描画ヘルパ ---------- */
+function drawBattlefield(){
+  ctx.clearRect(0,0,WORLD_W,WORLD_H);
+  const gr = ctx.createLinearGradient(0,0,0,WORLD_H);
+  gr.addColorStop(0, "#fff8ee"); gr.addColorStop(1, "#ffe8cc");
+  ctx.fillStyle = gr; ctx.fillRect(0,0,WORLD_W,WORLD_H);
+  ctx.strokeStyle = "rgba(255,138,42,.15)"; ctx.lineWidth = 1;
+  for(let x=0;x<WORLD_W;x+=40){ ctx.beginPath(); ctx.moveTo(x, 80); ctx.lineTo(x, 320); ctx.stroke(); }
+  ctx.fillStyle = "rgba(255,138,42,.18)"; ctx.fillRect(0, 320, WORLD_W, 2);
+}
+function drawBases(){
+  ctx.fillStyle = "#ffb66b"; roundRect(ctx, 12, 220, 40, 60, 6); ctx.fill();
+  ctx.fillStyle = "#ffa24f"; roundRect(ctx, WORLD_W-52, 220, 40, 60, 6); ctx.fill();
+  ctx.font = "14px system-ui, sans-serif"; ctx.fillStyle = "#6a3d14";
+  ctx.fillText("Player HP: "+playerHP, 16, 210);
+  ctx.fillText("CPU HP: "+cpuHP, WORLD_W-140, 210);
+}
+
+/* --- 円形CD＋強化発光＋パーティクル --- */
+function drawHandUI(dt){
+  for(let i=0;i<handSlots;i++){
+    const x = slotStartX + i*slotW, y = handY;
+    const panelW = slotW-16, panelH = slotH;
+
+    ctx.fillStyle = "#fffaf3"; roundRect(ctx, x, y, panelW, panelH, 10); ctx.fill();
+    ctx.strokeStyle = "#ffd9a8"; ctx.stroke();
+    ctx.fillStyle = "#fff2e4"; roundRect(ctx, x+6, y+6, panelW-12, panelH-12, 8); ctx.fill();
+
+    const c = playerHand[i];
+    const innerX = x+8, innerY = y+8, innerW = panelW-16, innerH = panelH-16;
+
+    if (c){
+      const g = ctx.createLinearGradient(innerX, innerY, innerX, innerY+innerH);
+      g.addColorStop(0, hexA(c.color, .45)); g.addColorStop(1, hexA("#000000", .05));
+      ctx.fillStyle = g; roundRect(ctx, innerX, innerY, innerW, innerH, 8); ctx.fill();
+
+      ctx.fillStyle = "#4a290f"; ctx.font = "bold 14px system-ui, sans-serif"; ctx.fillText(c.name, innerX+8, innerY+18);
+      ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#5a3a1d";
+      ctx.fillText(`C:${c.cost}  ⚔:${c.power}  ❤:${c.hp}  💨:${c.speed}`, innerX+8, innerY+36);
+
+      const stacks = c._evolveStacks|0;
+      if (stacks>0){
+        const badge = `✦×${stacks}`;
+        ctx.fillStyle = "rgba(255,255,255,.75)";
+        roundRect(ctx, innerX+innerW-46, innerY+6, 40, 16, 6); ctx.fill();
+        ctx.strokeStyle="#ffd9a8"; ctx.stroke();
+        ctx.fillStyle = "#6a3d14"; ctx.font="12px system-ui,sans-serif";
+        ctx.fillText(badge, innerX+innerW-42, innerY+18);
+      }
+
+      if (stacks>0){
+        const pulse = 0.5 + 0.5 * Math.sin(animClock * (5 + stacks) + i);
+        ctx.save();
+        ctx.shadowColor = c.color;
+        ctx.shadowBlur = 10 + (14+5*stacks)*pulse;
+        ctx.strokeStyle = hexA(c.color, 0.8);
+        ctx.lineWidth = 2 + 0.6*stacks + pulse;
+        roundRect(ctx, innerX-2, innerY-2, innerW+4, innerH+4, 10);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      updateAndDrawParticles(i, innerX + innerW/2, innerY + innerH/2, dt);
+    }else{
+      ctx.fillStyle = "#6a3d14"; ctx.font = "12px system-ui, sans-serif";
+      ctx.fillText("補充中…", innerX+8, innerY+22);
+      updateAndDrawParticles(i, innerX + innerW/2, innerY + innerH/2, dt);
+    }
+
+    // 円形クールダウン
+    if (playerCooldown[i] > 0){
+      const ratio = playerCooldownMax[i] ? (playerCooldown[i] / playerCooldownMax[i]) : 0;
+      const cx = x + panelW - 36;  const cy = y + 26;
+      drawCooldownRing(cx, cy, 18, 5, ratio, "#ff9b47", "rgba(0,0,0,.08)");
+      ctx.fillStyle = "#4a290f"; ctx.font = "bold 12px system-ui, sans-serif";
+      const t = playerCooldown[i].toFixed(1);
+      const tw = ctx.measureText(t).width;
+      ctx.fillText(t, cx - tw/2, cy + 26);
+    }
+
+    playerCooldown[i] = Math.max(0, playerCooldown[i]-dt);
+  }
+}
+function updateAndDrawParticles(slot, centerX, centerY, dt){
+  const arr = evolveParticles[slot];
+  const remain = [];
+  for (const p of arr){
+    p.age += dt;
+    if (p.age > p.ttl) continue;
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    const t = p.age / p.ttl; const alpha = 1 - t;
+    ctx.fillStyle = hexA(p.color, alpha);
+    ctx.beginPath();
+    ctx.arc(centerX + p.x*0.02, centerY + p.y*0.02, p.size*(1-t*0.7), 0, Math.PI*2);
+    ctx.fill();
+    remain.push(p);
+  }
+  evolveParticles[slot] = remain;
+}
+
+/* 超進化ゲージ */
+function drawEvolveGauge(){
+  const x = 280, y = 60, w = 440, h = 18, r = 9;
+  ctx.fillStyle = "rgba(255,255,255,.9)"; roundRect(ctx, x, y, w, h, r); ctx.fill();
+  ctx.strokeStyle="#ffd9a8"; ctx.stroke();
+  const ratio = Math.min(1, evolveKills / KILLS_TO_EVOLVE);
+  const fillW = Math.floor(w * ratio);
+  const grad = ctx.createLinearGradient(x, y, x+w, y);
+  grad.addColorStop(0, "#ffcd8a"); grad.addColorStop(1, "#ffa24f");
+  ctx.fillStyle = grad; roundRect(ctx, x, y, fillW, h, r); ctx.fill();
+  ctx.font = "bold 13px system-ui, sans-serif"; ctx.fillStyle = "#6a3d14";
+  const label = evolveReady ? "超進化 READY" : "超進化 ゲージ";
+  ctx.fillText(`${label}  ${evolveKills}/${KILLS_TO_EVOLVE}`, x + 8, y + 13);
+}
+
+/* 超進化ボタン（手札右） */
+function drawEvolveButton(){
+  const x = slotStartX + handSlots*slotW + 12;
+  const y = handY + 8;
+  const w = 130, h = 70;
+  evolveBtnRect.x = x; evolveBtnRect.y = y; evolveBtnRect.w = w; evolveBtnRect.h = h;
+
+  ctx.fillStyle = "rgba(255,255,255,.95)";
+  roundRect(ctx, x, y, w, h, 10); ctx.fill();
+  ctx.strokeStyle = evolveReady ? "#ffb366" : "#e8d7c4"; ctx.stroke();
+
+  if (evolveReady){
+    const pulse = 0.5 + 0.5*Math.sin(animClock*6);
+    ctx.save();
+    ctx.shadowColor = "#ffa24f"; ctx.shadowBlur = 14 + pulse*10;
+    ctx.strokeStyle = "#ffa24f"; ctx.lineWidth = 2;
+    roundRect(ctx, x+4, y+4, w-8, h-8, 8); ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.fillStyle = "#4a290f";
+  ctx.font = "bold 18px system-ui, sans-serif";
+  const label = "超進化";
+  const tw = ctx.measureText(label).width;
+  ctx.fillText(label, x + (w-tw)/2, y + 30);
+
+  ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = evolveReady ? "#6a3d14" : "#7a5b3a";
+  ctx.fillText(evolveReady ? "タップで発動" : "ゲージ不足", x + 24, y + 52);
+}
+
+function drawCooldownRing(cx, cy, r, thickness, ratio, color, trackColor){
+  ctx.beginPath(); ctx.lineWidth = thickness; ctx.strokeStyle = trackColor; ctx.lineCap='round';
+  ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.stroke();
+  const start = -Math.PI/2; const end = start + Math.PI*2*ratio;
+  ctx.beginPath(); ctx.strokeStyle = color; ctx.arc(cx, cy, r, start, end); ctx.stroke();
+}
+
+function drawDeckInfo(){
+  ctx.font = "12px system-ui, sans-serif"; ctx.fillStyle = "#6a3d14";
+  ctx.fillText(`山札:${playerDeckDrawPile.length}  墓地:${playerDiscard.length}`, 16, 350);
+  const txt = `山札:${cpuDeckDrawPile.length}  墓地:${cpuDiscard.length}`;
+  const w = ctx.measureText(txt).width;
+  ctx.fillText(txt, WORLD_W - w - 16, 350);
+}
+
+function drawResultOverlay(text){
+  ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.fillRect(0,0,WORLD_W,WORLD_H);
+  const w = 460, h = 190; const x = (WORLD_W - w)/2, y = (WORLD_H - h)/2;
+  ctx.fillStyle = "rgba(255,255,255,.95)"; roundRect(ctx, x, y, w, h, 12); ctx.fill();
+  ctx.strokeStyle = "#ffd9a8"; ctx.stroke();
+  ctx.font = "bold 36px system-ui, sans-serif"; ctx.fillStyle = "#4a290f"; ctx.fillText(text, x+150, y+60);
+  ctx.font = "14px system-ui, sans-serif"; ctx.fillStyle = "#6a3d14";
+  ctx.fillText("メニューやステージ選択に戻って再挑戦できます。", x+70, y+92);
+}
+
+/* ---------- Util ---------- */
+function roundRect(ctx, x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function hexA(hex, a){
+  let c = hex.replace("#",""); if (c.length===3) c = c.split("").map(x=>x+x).join("");
+  const r = parseInt(c.slice(0,2),16), g = parseInt(c.slice(2,4),16), b = parseInt(c.slice(4,6),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+function mix(hex1, hex2, t){
+  function toRGB(h){ h=h.replace("#",""); if(h.length===3) h=h.split("").map(x=>x+x).join(""); return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)]; }
+  const [r1,g1,b1]=toRGB(hex1), [r2,g2,b2]=toRGB(hex2);
+  const r = (r1 + (r2-r1)*t)|0, g=(g1+(g2-g1)*t)|0, b=(b1+(b2-b1)*t)|0;
+  return `#${[r,g,b].map(v=>v.toString(16).padStart(2,"0")).join("")}`;
+}
+
+/* 初期表示 */
+goScreen('menu'); renderPool(); updateDeckDisplay(); renderDeckSlots(); renderStageSelect();
+</script>
+</body>
+</html>
